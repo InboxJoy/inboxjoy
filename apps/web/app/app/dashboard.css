@@ -259,6 +259,19 @@ summary { color: #4a3fae; cursor: pointer; font-size: 12px; font-weight: 600; }
 .campaign-editor-page .campaign-step-card:hover { box-shadow: none; }
 .campaign-editor-page .campaign-step-card textarea { line-height: 1.55; min-height: 128px; }
 .campaign-editor-page .campaign-test-grid, .campaign-editor-page .campaign-input-label { margin-bottom: 13px; }
+.campaign-spam-check { border: 1px solid var(--ij-line); border-radius: 12px; margin: -2px 0 14px; padding: 14px; }
+.campaign-spam-check-heading { align-items: baseline; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.campaign-spam-check-heading strong { color: var(--ij-ink); font-size: 13px; }
+.campaign-spam-check-heading > span, .campaign-spam-check-metrics small, .campaign-spam-check-metrics > div > span:last-child, .campaign-spam-check-disclaimer { color: var(--ij-muted); font-size: 11.5px; }
+.campaign-spam-check-metrics { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+.campaign-spam-check-metrics > div { align-items: flex-start; display: flex; flex-direction: column; gap: 5px; }
+.campaign-spam-check-metrics strong { color: var(--ij-ink); font-size: 16px; }
+.campaign-spam-check-findings { color: var(--ij-body); font-size: 12px; margin: 12px 0 0; padding-left: 18px; }
+.campaign-spam-check-findings li + li { margin-top: 4px; }
+.campaign-spam-check-clear, .campaign-spam-check-error { font-size: 12px; margin: 10px 0 0; }
+.campaign-spam-check-clear { color: var(--ij-body); }
+.campaign-spam-check-error { color: var(--ij-red, #b33b57); }
+.campaign-spam-check-disclaimer { line-height: 1.5; margin: 10px 0 0; }
 .campaign-editor-page .campaign-lead-list { border: 1px solid var(--ij-line); border-radius: 12px; padding: 4px 12px; }
 .campaign-editor-page .campaign-lead-list label { border-bottom: 1px solid var(--ij-line); padding: 10px 0; }
 .campaign-editor-page .campaign-lead-list label:last-child { border-bottom: 0; }
@@ -399,6 +412,10 @@ summary { color: #4a3fae; cursor: pointer; font-size: 12px; font-weight: 600; }
 .campaign-variable-toolbar button { background: rgba(124,108,240,.08); border: 1px solid rgba(109,90,230,.16); border-radius: 999px; color: #5c4de0; cursor: pointer; font-family: "IBM Plex Mono", monospace; font-size: 10px; padding: 6px 9px; }
 .campaign-variable-toolbar button:hover { background: rgba(124,108,240,.15); }
 .campaign-step-card--selected { border-color: rgba(109,90,230,.4) !important; box-shadow: none !important; }
+
+@media (max-width: 640px) {
+  .campaign-spam-check-metrics { grid-template-columns: 1fr; }
+}
 .campaign-live-preview { position: sticky; top: 24px; }
 .campaign-live-preview .ij-card { background: linear-gradient(150deg, rgba(255,255,255,.9), rgba(247,246,255,.9)); overflow: hidden; }
 .campaign-live-preview article { background: #fff; border: 1px solid var(--ij-line); border-radius: 13px; overflow: hidden; }
