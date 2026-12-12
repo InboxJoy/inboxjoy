@@ -17,6 +17,7 @@ import { createAuth, hasSignInAccount, provisionWorkspace, transactionalEmailFro
 import { resolveOAuthToken } from "./mcp-oauth.js";
 import { registerAffiliateRoutes } from "./modules/affiliate/index.js";
 import { createDodoBillingClient, registerBillingRoutes } from "./modules/billing/index.js";
+import { registerDeliverabilityRoutes } from "./modules/deliverability/index.js";
 import { registerInboxRoutes, type InboxSmtpOptions } from "./modules/inboxes/index.js";
 import { registerTrackingRoutes, trackingPathPattern } from "./modules/tracking/index.js";
 import { registerWebhookRoutes } from "./modules/webhooks/index.js";
@@ -1304,6 +1305,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   app.get<{ Querystring: { from?: string; to?: string } }>("/v1/analytics/overview", async (request) => runWorkspaceOperation("analytics.overview", request, { from: request.query.from, to: request.query.to }));
 
   const markInboxExpired = registerInboxRoutes(app, env, db, composio, options.smtp);
+  registerDeliverabilityRoutes(app, { host: env.SPAMD_HOST, port: env.SPAMD_PORT });
   registerTrackingRoutes(app, db);
   // applySuppression is declared below this call, so it is referenced through a
   // thunk rather than passed directly -- the webhook only invokes it at request

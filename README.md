@@ -107,7 +107,7 @@ pnpm dev
 
 Open http://localhost:3000. The API runs on http://localhost:4000 and the worker health endpoint on http://localhost:4001.
 
-If PostgreSQL is not installed locally, use `docker compose up -d postgres`.
+If PostgreSQL is not installed locally, use `docker compose up -d postgres spamassassin`.
 
 ### Commands
 

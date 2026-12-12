@@ -130,6 +130,8 @@ export const appEnvSchema = z.object({
   WEB_BASE_URL: z.string().url().default("http://localhost:3000"),
   CORS_ORIGINS: csv,
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  SPAMD_HOST: z.string().trim().min(1).default("127.0.0.1"),
+  SPAMD_PORT: z.coerce.number().int().min(1).max(65535).default(783),
   // API 10 + worker app (2 x 6) + pg-boss (2 x 5) + web 5 = 37 steady-state; migrations add 2 transient for 39 peak.
   // Production Postgres (B1ms) allows 50 connections and Azure reserves a few, so keep this under ~45.
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),

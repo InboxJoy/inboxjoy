@@ -19,13 +19,13 @@ pnpm install
 
 ## Local setup
 
-Copy `.env.example` to `.env`. Keep real credentials out of git. Start PostgreSQL with:
+Copy `.env.example` to `.env`. Keep real credentials out of git. Start PostgreSQL and SpamAssassin with:
 
 ```sh
-docker compose up -d postgres
+docker compose up -d postgres spamassassin
 ```
 
-The Compose database uses the `inboxjoy` user and `inboxjoy_dev_password` password. Set `DATABASE_URL` in `.env` to match that database. `AUTH_SECRET` must be at least 32 characters for the API and worker.
+The Compose database uses the `inboxjoy` user and `inboxjoy_dev_password` password. Set `DATABASE_URL` in `.env` to match that database. `AUTH_SECRET` must be at least 32 characters for the API and worker. SpamAssassin is available at `127.0.0.1:783` by default.
 
 Apply migrations before starting services:
 

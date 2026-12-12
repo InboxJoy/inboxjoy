@@ -138,6 +138,11 @@ gradient (`#7c6cf0`→`#4ea8f5`) is the brand's one gradient; use it sparingly
   Campaign summary cards show waiting leads in a compact stacked notice with
   a primary “Send to new leads” button (“Resume and send to new leads” when
   paused); the notice stays within the card's 20px inset and its button wraps.
+- **Campaign content check** — The sequence editor shows a compact bordered
+  `.campaign-spam-check` below the active email body. Keep SpamAssassin score
+  separate from the explicitly heuristic Inbox readiness percentage; include
+  the non-probability disclaimer and scanner errors inline without blocking
+  editing or sending.
 - **Campaigns list** — `sequences/page.tsx`. Seven columns that fit without
   side-scrolling from ~1280px: Campaign (name + one-line muted meta "3 steps ·
   description", full text in `title`), Progress, Open rate, Reply rate, Unsub

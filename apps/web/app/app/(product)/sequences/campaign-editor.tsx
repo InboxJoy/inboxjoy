@@ -14,6 +14,7 @@ import { hasMatchingStepSnapshot, normalizeAudienceListIds, syncThreadedFollowUp
 import { hasUnsavedContent } from "./campaign-data";
 import { canSaveCampaignChanges, getMailboxSelectionState, type SenderMode } from "./sender-mailboxes";
 import { VariableChips, VariablePicker } from "./variable-tools";
+import { SpamContentCheck } from "./spam-content-check";
 
 export type CampaignStep = { id: string; delayDays: number; subject: string; body: string };
 type Campaign = CampaignStatusFields & { id: string; name: string; description?: string; steps: CampaignStep[]; enrolledCount?: number; queuedCount?: number; mailboxIds?: string[] };
@@ -53,6 +54,7 @@ export function CampaignTimeline({
   selectedStepIndex,
   onSelectStep,
   onFieldFocus,
+  fromEmail,
 }: {
   steps: CampaignStep[];
   onChange: Dispatch<SetStateAction<CampaignStep[]>>;
@@ -60,12 +62,14 @@ export function CampaignTimeline({
   selectedStepIndex?: number;
   onSelectStep?: (index: number) => void;
   onFieldFocus?: (index: number, field: "subject" | "body", element: HTMLInputElement | HTMLTextAreaElement) => void;
+  fromEmail?: string;
 }) {
   const [refinements, setRefinements] = useState<Record<string, RefineState>>({});
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
   const [editingNewSubjectIds, setEditingNewSubjectIds] = useState<Set<string>>(() => new Set());
   const [savedVariableNames, setSavedVariableNames] = useState<string[]>([]);
+  const [focusedStepIndex, setFocusedStepIndex] = useState(0);
   const fieldRefs = useRef<Record<string, { subject?: HTMLInputElement | null; body?: HTMLTextAreaElement | null }>>({});
   const lastField = useRef<Record<string, "subject" | "body">>({});
   const usedVariableNames = extractCustomVariableNames(...steps.flatMap((step) => [step.subject, step.body]));
@@ -114,12 +118,15 @@ export function CampaignTimeline({
       copy[nextIndex] = currentStep;
       return copy;
     });
+    setFocusedStepIndex(nextIndex);
     onSelectStep?.(nextIndex);
   };
   const insertVariable = (index: number, name: string) => {
     const step = steps[index];
     if (!step) return;
     const threaded = index > 0 && step.subject === `Re: ${steps[0]?.subject ?? ""}` && !editingNewSubjectIds.has(step.id);
+    setFocusedStepIndex(index);
+    onSelectStep?.(index);
     const remembered = lastField.current[step.id] ?? "body";
     const field = remembered === "subject" && !threaded ? "subject" : "body";
     const element = fieldRefs.current[step.id]?.[field] ?? null;
@@ -133,6 +140,7 @@ export function CampaignTimeline({
   const focusField = (index: number, field: "subject" | "body") => (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const focusedStep = steps[index];
     if (focusedStep) lastField.current[focusedStep.id] = field;
+    setFocusedStepIndex(index);
     onSelectStep?.(index);
     onFieldFocus?.(index, field, event.currentTarget);
   };
@@ -236,6 +244,7 @@ export function CampaignTimeline({
           {isThreaded ? <p className="thread-subject-helper">Same-thread follow-ups get more replies — mailboxes group them under your first email.</p> : null}
         </div>}
         <label className="campaign-input-label">Email body<textarea disabled={disabled} ref={(element) => { (fieldRefs.current[step.id] ??= {}).body = element; }} value={step.body} onChange={(event) => updateStep(index, { body: event.target.value })} onFocus={focusField(index, "body")} placeholder={"Hi {{firstName}},\n\nI noticed {{company}} is growing..."} rows={8} /></label>
+        {!disabled && (selectedStepIndex ?? focusedStepIndex) === index ? <SpamContentCheck subject={step.subject} body={step.body} fromEmail={fromEmail} /> : null}
         {!disabled ? <VariablePicker stepLabel={`email ${index + 1}`} saved={savedVariableNames} used={usedVariableNames} onInsert={(name) => insertVariable(index, name)} /> : null}
         <VariableChips body={step.body} stepLabel={`email ${index + 1}`} subject={step.subject} />
         {!disabled ? <div className="campaign-refine-panel">
@@ -331,6 +340,9 @@ export function CampaignEditor({ campaignId, statusFields, lifecycleActions, onS
   const canEdit = storedStatus === undefined || editableStatus(storedStatus);
   const active = storedStatus ? isActive(storedStatus) : false;
   const selectedLeads = useMemo(() => new Set(leadIds), [leadIds]);
+  const spamCheckFromEmail = (senderMode === "selected"
+    ? inboxes.find((inbox) => mailboxIds.includes(inbox.id) && inbox.status === "active" && inbox.email)
+    : inboxes.find((inbox) => inbox.status === "active" && inbox.email))?.email ?? undefined;
   const mailboxSelection = getMailboxSelectionState(campaign?.mailboxIds, senderMode, mailboxIds);
   const canSave = canSaveCampaignChanges(storedStatus, mailboxSelection, Boolean(busy));
   const unsavedChanges = (canEdit && hasUnsavedContent(campaign, { name, description, steps })) || (mailboxSelection.dirty && mailboxSelection.valid);
@@ -414,7 +426,7 @@ export function CampaignEditor({ campaignId, statusFields, lifecycleActions, onS
       <div className="campaign-field-grid"><label>Campaign name<input disabled={!canEdit} value={name} onChange={(event) => setName(event.target.value)} placeholder="Q4 founder outreach" /></label><label>Description<textarea disabled={!canEdit} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Who this campaign is for and what it should achieve." rows={3} /></label></div>
     </Card>
     {campaign && (canEdit || active) ? <SenderMailboxes inboxes={inboxes} senderMode={senderMode} setSenderMode={setSenderMode} mailboxIds={mailboxIds} setMailboxIds={setMailboxIds} busy={Boolean(busy)} valid={mailboxSelection.valid} /> : null}
-    <CampaignTimeline disabled={!canEdit} steps={steps} onChange={setSteps} />
+    <CampaignTimeline disabled={!canEdit} steps={steps} onChange={setSteps} fromEmail={spamCheckFromEmail} />
     <nav className="campaign-action-bar" aria-label="Campaign actions">
       <div className="campaign-action-bar__context"><a className="ij-button ij-button--ghost" href="/app/sequences" aria-label="Back to all campaigns">← Campaigns</a><StatusBadge tone={campaignStatusTone(displayStatus)}>{campaignStatusLabel(displayStatus)}</StatusBadge></div>
       <div className="campaign-action-bar__actions"><Button variant="secondary" className="campaign-save-outline" aria-describedby={!mailboxSelection.valid ? "sender-mailboxes-hint" : undefined} disabled={!canSave} onClick={() => void save()}>{busy === "save" ? "Saving…" : campaignId ? "Save changes" : "Create campaign"}</Button>{typeof lifecycleActions === "function" ? lifecycleActions({ unsavedChanges, saveChanges: save }) : lifecycleActions}</div>

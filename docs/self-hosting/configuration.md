@@ -33,6 +33,10 @@ The template with every option is
 | `SMTP_MAILBOXES_ENABLED` | `true` | Lets you connect any mailbox with SMTP/IMAP. Needs `MAILBOX_CREDENTIALS_KEY` |
 | `MAILBOX_CREDENTIALS_KEY` | generated | Encrypts stored mailbox passwords (a base64 32-byte key). If you lose it, every mailbox must be reconnected. Back it up |
 
+The self-hosted stack also runs a private SpamAssassin service for the
+sequence-editor content check. It is only reachable by the API and is not
+exposed publicly.
+
 To change your domain, change `APP_DOMAIN`, `API_BASE_URL`, `WEB_BASE_URL`,
 `CORS_ORIGINS` and `BETTER_AUTH_URL` together, point the new domain's DNS at
 the server, and run `inboxjoy restart web api worker caddy`.
@@ -81,6 +85,8 @@ The defaults suit a 2 GB server.
 | `BACKUP_KEEP` | `14` | How many nightly backups to keep |
 | `BACKUP_HOUR_UTC` | `3` | The hour (0 to 23, no leading zero, UTC) when the nightly backup runs |
 | `SMTP_ALLOW_PRIVATE_HOSTS` | `false` | Set to `true` only if your mail server has a private (LAN) address. Off by default so a mailbox form cannot be used to probe your network |
+| `SPAMD_HOST` | `127.0.0.1` | SpamAssassin daemon host for local development. The self-hosted Compose stack sets this to its private service name |
+| `SPAMD_PORT` | `783` | SpamAssassin daemon port |
 | `FOUNDER_ALERT_EMAIL` | off | Sends an email to this address whenever someone signs up. Needs system email |
 | `MAILBOX_CREDENTIALS_KEY_PREVIOUS` | none | Your old key, kept while you move mailboxes to a new `MAILBOX_CREDENTIALS_KEY`. See [mailbox credentials rotation](../smtp-mailboxes.md) |
 | `WORKER_CONCURRENCY` | `5` | How many emails the worker handles at once. If you raise it above 5, also set `WORKER_DATABASE_POOL_MAX` higher than it |
