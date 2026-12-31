@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { CampaignMimeInput } from "./campaign-mime.js";
+import { fromHeader, type CampaignMimeInput } from "./campaign-mime.js";
 
 export type ReplyMimeInput = Omit<CampaignMimeInput, "unsubscribeUrl"> & { references?: string };
 
@@ -16,7 +16,7 @@ export function replyMime(input: ReplyMimeInput): string {
   const boundary = `inboxjoy_${createHash("sha256").update(input.messageId).digest("hex").slice(0,32)}`;
   const encode = (value: string) => Buffer.from(value).toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
   return [
-    `From: ${address(input.from)}`, `To: ${address(input.to)}`,
+    `From: ${fromHeader(address(input.from), input.fromName)}`, `To: ${address(input.to)}`,
     `Subject: =?UTF-8?B?${Buffer.from(input.subject).toString("base64")}?=`,
     `Date: ${new Date().toUTCString()}`, `Message-ID: ${input.messageId}`,
     ...(input.inReplyTo ? [`In-Reply-To: ${input.inReplyTo}`] : []),
