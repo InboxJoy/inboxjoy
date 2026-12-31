@@ -31,7 +31,7 @@ export type ComposioClient = {
   createConnectLink(input: { authConfigId: string; userId: string; callbackUrl: string }): Promise<{ url: string; expiresAt: Date } | null>;
   getConnectedAccount(id: string): Promise<ComposioAccount | null>;
   ensureInboundMessageTrigger(input: { connectedAccountId: string; provider: MailProvider; userId: string }): Promise<{ triggerId: string; triggerSlug: string }>;
-  sendEmail(input: { connectedAccountId: string; userId: string; provider: MailProvider; to: string; subject: string; body: string; html?: string; threadId?: string; from?: string; unsubscribeUrl?: string; messageId?: string; inReplyTo?: string }): Promise<{ providerMessageId?: string; providerThreadId?: string; logId?: string }>;
+  sendEmail(input: { connectedAccountId: string; userId: string; provider: MailProvider; to: string; subject: string; body: string; html?: string; threadId?: string; from?: string; fromName?: string; unsubscribeUrl?: string; messageId?: string; inReplyTo?: string }): Promise<{ providerMessageId?: string; providerThreadId?: string; logId?: string }>;
   fetchReplies?(input: { connectedAccountId: string; userId?: string; provider: MailProvider; senderEmail: string; threadId?: string; after?: Date }): Promise<FetchedReply[]>;
   findReply?(input: { connectedAccountId: string; userId: string; provider: MailProvider; senderEmail: string; threadId?: string; after?: Date }): Promise<boolean>;
   findSentMessage(input: { connectedAccountId: string; provider: MailProvider; recipientEmail: string; subject: string; messageId?: string; after?: Date }): Promise<"sent" | "not_sent" | "unknown">;

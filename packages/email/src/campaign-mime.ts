@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 export type CampaignMimeInput = {
   from?: string;
+  fromName?: string;
   to: string;
   subject: string;
   body: string;
@@ -10,6 +11,22 @@ export type CampaignMimeInput = {
   messageId?: string;
   inReplyTo?: string;
 };
+
+/** Adds the sender's name to an already validated address. A missing name, or one that is itself an address, leaves it bare. */
+export function fromHeader(address: string, name: string | undefined): string {
+  const clean = name?.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  if (!clean || clean.includes("@")) return address;
+  if (/^[\x20-\x7e]+$/.test(clean)) return `"${clean.replace(/["\\]/g, "\\$&")}" <${address}>`;
+  // RFC 2047 limits an encoded word to 75 characters, so long names are split on whole characters.
+  const words: string[] = [];
+  let chunk = "";
+  for (const char of clean) {
+    if (Buffer.byteLength(chunk + char) > 45) { words.push(chunk); chunk = ""; }
+    chunk += char;
+  }
+  words.push(chunk);
+  return `${words.map((word) => `=?UTF-8?B?${Buffer.from(word).toString("base64")}?=`).join("\r\n ")} <${address}>`;
+}
 
 export function campaignMime(input: CampaignMimeInput): string {
   const address = (value: string | undefined) => {
@@ -23,7 +40,7 @@ export function campaignMime(input: CampaignMimeInput): string {
   const boundary = `inboxjoy_${createHash("sha256").update(input.messageId).digest("hex").slice(0,32)}`;
   const encode = (value: string) => Buffer.from(value).toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
   const headers = [
-    `From: ${address(input.from)}`, `To: ${address(input.to)}`,
+    `From: ${fromHeader(address(input.from), input.fromName)}`, `To: ${address(input.to)}`,
     `Subject: =?UTF-8?B?${Buffer.from(input.subject).toString("base64")}?=`,
     `Date: ${new Date().toUTCString()}`, `Message-ID: ${input.messageId}`,
     ...(input.inReplyTo ? [`In-Reply-To: ${input.inReplyTo}`, `References: ${input.inReplyTo}`] : []),

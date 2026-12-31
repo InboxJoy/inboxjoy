@@ -68,6 +68,7 @@ export type ClaimedMessage = {
   // Workspace setting, off by default: only then does the email carry the open-tracking image.
   open_tracking_enabled?: boolean;
   mailbox_email: string | null;
+  mailbox_display_name?: string | null;
   previous_provider_thread_id?: string | null;
   previous_accepted_at?: Date | null;
   previous_rfc_message_id?: string | null;
@@ -400,7 +401,7 @@ export async function claimMessage(client: PoolClient, payload: SendMessageJob, 
     const selected = await client.query<DeliveryDecisionRow>(`
       SELECT m.*, now() AS gate_now, e.campaign_id, e.sequence_id, e.status::text AS enrollment_status,
              s.status::text AS sequence_status, ca.status::text AS campaign_status,
-             a.provider, a.composio_connected_account_id, a.user_id AS mailbox_user_id, a.email AS mailbox_email, a.status::text AS mailbox_status,
+             a.provider, a.composio_connected_account_id, a.user_id AS mailbox_user_id, a.email AS mailbox_email, a.display_name AS mailbox_display_name, a.status::text AS mailbox_status,
              a.daily_limit, a.hourly_limit, a.ramp_started_on, a.ramp_paused_days,
              w.status::text AS workspace_status, w.kill_switch_enabled, w.daily_send_cap AS workspace_daily_cap, w.postal_address, w.open_tracking_enabled, w.legacy_free_until,
              COALESCE((SELECT au.email_verified FROM memberships om
@@ -555,7 +556,7 @@ export async function preSendReplyCheck(client: PoolClient, message: ClaimedMess
     const result = await client.query<DeliveryDecisionRow & { message_status: string }>(`SELECT
         m.*,now() AS gate_now,m.status::text AS message_status,e.campaign_id,e.sequence_id,
         e.status::text AS enrollment_status,s.status::text AS sequence_status,ca.status::text AS campaign_status,
-        a.provider,a.composio_connected_account_id,a.user_id AS mailbox_user_id,a.email AS mailbox_email,a.status::text AS mailbox_status,
+        a.provider,a.composio_connected_account_id,a.user_id AS mailbox_user_id,a.email AS mailbox_email,a.display_name AS mailbox_display_name,a.status::text AS mailbox_status,
         a.daily_limit,a.hourly_limit,a.ramp_started_on,a.ramp_paused_days,
         w.status::text AS workspace_status,w.kill_switch_enabled,w.daily_send_cap AS workspace_daily_cap,w.postal_address,w.legacy_free_until,
         COALESCE((SELECT au.email_verified FROM memberships om JOIN auth_users au ON au.id=om.user_id
@@ -1112,6 +1113,7 @@ export async function sendMessage(payload: SendMessageJob, deps?: SendMessageDep
       body,
       html,
       from: message.mailbox_email ?? undefined,
+      fromName: message.mailbox_display_name ?? undefined,
       unsubscribeUrl,
       messageId: typeof message.metadata?.providerRfcMessageId === "string" ? message.metadata.providerRfcMessageId : undefined,
       inReplyTo: message.previous_rfc_message_id ?? undefined,

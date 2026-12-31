@@ -31,6 +31,7 @@ export type ReplySender = {
     body: string;
     threadId?: string;
     from?: string;
+    fromName?: string;
     messageId?: string;
     inReplyTo?: string;
     references?: string;
@@ -882,6 +883,7 @@ export function createMcpOperations(runNamed: RunNamed, OpError: OpErrorConstruc
             ...(emailAccount.provider === "gmail" && reply.providerThreadId ? { threadId: reply.providerThreadId } : {}),
             ...(emailAccount.provider === "smtp" ? {
               from: emailAccount.email ?? undefined,
+              fromName: emailAccount.displayName ?? undefined,
               messageId: rfcMessageId(reservation.eventId, ctx.env.edition, emailAccount.email),
               ...(inReplyTo ? { inReplyTo, references: references.join(" ") } : {}),
             } : {}),
